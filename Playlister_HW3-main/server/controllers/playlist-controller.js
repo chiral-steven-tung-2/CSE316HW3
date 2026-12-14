@@ -40,32 +40,31 @@ createPlaylist = (req, res) => {
         })
 }
 getPlaylistById = async (req, res) => {
-    await Playlist.findOne({ _id: req.params.id }, (err, list) => {
-        if (err) {
-            return res.status(400).json({ success: false, error: err })
-        }
-
+    try {
+        const list = await Playlist.findOne({ _id: req.params.id });
         return res.status(200).json({ success: true, playlist: list })
-    }).catch(err => console.log(err))
+    } catch (error) {
+        console.error(error);
+        return res.status(400).json({ success: false, error });
+    }
 }
 getPlaylists = async (req, res) => {
-    await Playlist.find({}, (err, playlists) => {
-        if (err) {
-            return res.status(400).json({ success: false, error: err })
-        }
+    try {
+        const playlists = await Playlist.find({});
         if (!playlists.length) {
             return res
                 .status(404)
                 .json({ success: false, error: `Playlists not found` })
         }
         return res.status(200).json({ success: true, data: playlists })
-    }).catch(err => console.log(err))
+    } catch (error) {
+        console.error(error);
+        return res.status(400).json({ success: false, error });
+    }
 }
 getPlaylistPairs = async (req, res) => {
-    await Playlist.find({}, (err, playlists) => {
-        if (err) {
-            return res.status(400).json({ success: false, error: err})
-        }
+    try {
+        const playlists = await Playlist.find({});
         if (!playlists.length) {
             return res
                 .status(404)
@@ -84,15 +83,20 @@ getPlaylistPairs = async (req, res) => {
             }
             return res.status(200).json({ success: true, idNamePairs: pairs })
         }
-    }).catch(err => console.log(err))
+    } catch (error) {
+        console.error(error);
+        return res.status(400).json({ success: false, error });
+    }
 }
 
 deletePlaylist = async (req, res) => {
-    await Playlist.deleteOne({ _id: req.params.id }, (err, list) => {
-        if(err) 
-            return res.status(400).json({ success: false, error: err });
+    try {
+        const list = await Playlist.deleteOne({ _id: req.params.id });
         return res.status(200).json({ success: true, playlist: list });
-    }).catch((err) => console.log(err));
+    } catch (error) {
+        console.error(error);
+        return res.status(400).json({ success: false, error });
+    }
 }
 
 updatePlaylist = async (req, res) => {
@@ -103,16 +107,16 @@ updatePlaylist = async (req, res) => {
             error: 'Error: No body found',
         })
     }
-    Playlist.findOne({ _id: req.params.id }, (err, playlist) => {
-        if (err) {
+    try {
+        const playlist = await Playlist.findOne({ _id: req.params.id });
+        if (!playlist) {
             return res.status(404).json({
-                err,
                 message: 'Error: List not found',
             })
         }
         playlist.name = body.name
         playlist.songs = body.songs
-        playlist
+        return playlist
             .save()
             .then(() => {
                 console.log("success");
@@ -129,7 +133,10 @@ updatePlaylist = async (req, res) => {
                     message: 'Playlist not updated',
                 })
             })
-    })
+    } catch (error) {
+        console.error(error);
+        return res.status(404).json({ error, message: 'Error: List not found' });
+    }
 }
 
 
